@@ -1,0 +1,209 @@
+<!doctype html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="theme-color" content="#10151d">
+<meta name="description" content="StudyFlow — ton espace de concentration.">
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="icon" href="icons/icon.svg" type="image/svg+xml">
+<title>StudyFlow — Focus beautifully</title>
+<style>
+:root{--accent:#e8c99a;--bg:#0d131b;--panel:rgba(15,21,30,.68);--line:rgba(255,255,255,.14);--muted:#b5bec8}
+*{box-sizing:border-box}html,body{margin:0;min-height:100%;font-family:Inter,system-ui,-apple-system,"Segoe UI",sans-serif;color:#fff}
+body{min-height:100vh;background:var(--bg);overflow-x:hidden}
+button,select,input{font:inherit}button,select{color:#fff;background:var(--panel);border:1px solid var(--line);border-radius:12px;padding:10px 13px;backdrop-filter:blur(14px)}
+button{cursor:pointer;transition:.18s}button:hover{background:#ffffff20;transform:translateY(-1px)}
+select option{color:#111}.backdrop{position:fixed;inset:0;z-index:-3;background-size:cover;background-position:center;transition:background-image .5s,background-color .5s}
+.backdrop:after{content:"";position:absolute;inset:0;background:linear-gradient(90deg,rgba(4,8,13,.72),rgba(4,8,13,.18),rgba(4,8,13,.62))}
+.grain{position:fixed;inset:0;z-index:-1;pointer-events:none;opacity:.10;background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='180' height='180'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.8' numOctaves='3' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)' opacity='.22'/%3E%3C/svg%3E")}
+.wrap{width:min(1320px,94vw);min-height:100vh;margin:auto;padding:22px 0 18px;display:flex;flex-direction:column}
+header{display:flex;justify-content:space-between;align-items:center;gap:15px}.brand{font-size:15px;letter-spacing:.19em;font-weight:800}.brand span{color:var(--accent)}.header-actions{display:flex;gap:8px;align-items:center;flex-wrap:wrap}
+main{flex:1;display:grid;grid-template-columns:minmax(0,1.08fr) minmax(340px,.92fr);gap:16px;align-items:center;padding:28px 0}
+.card{background:linear-gradient(145deg,rgba(18,26,36,.78),rgba(10,15,22,.68));border:1px solid var(--line);border-radius:24px;backdrop-filter:blur(18px);box-shadow:0 18px 60px #0004}
+.focus{padding:30px;text-align:center}.tag{font-size:10px;text-transform:uppercase;letter-spacing:.3em;color:#ffffffb8;margin-bottom:13px}
+h1{font-weight:500;font-size:clamp(23px,3vw,36px);margin:0 0 18px}.timer{font-size:clamp(90px,13vw,180px);font-weight:650;letter-spacing:-.075em;line-height:1;font-variant-numeric:tabular-nums;text-shadow:0 8px 40px #0008}.phase{margin-top:14px;font-size:11px;letter-spacing:.18em;text-transform:uppercase;color:#ffffffbf}
+.progress{height:3px;width:min(420px,78vw);background:#ffffff32;border-radius:9px;margin:23px auto 0;overflow:hidden}.progress div{height:100%;width:0;background:var(--accent);transition:width .2s}
+.controls{display:flex;gap:9px;margin-top:23px;flex-wrap:wrap;justify-content:center}.controls button{min-width:108px;padding:12px 16px}.primary{background:var(--accent);color:#211b15;border-color:transparent;font-weight:750}.primary:hover{background:#f5ddb6}
+.settings{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-top:20px}.settings select{width:100%}
+.stats{display:flex;justify-content:center;gap:34px;margin-top:18px;color:var(--muted);font-size:12px}.stats strong{display:block;color:#fff;font-size:17px;margin-top:3px}
+.media{padding:20px}.media-head{display:flex;justify-content:space-between;gap:10px;align-items:start}.media h2{font-size:18px;margin:0}.sub{font-size:12px;color:var(--muted);margin:4px 0 14px}.tabs{display:flex;gap:7px;margin-bottom:13px}.tabs button{font-size:12px;padding:8px 11px}.tabs .active{border-color:var(--accent);background:#ffffff1d;color:var(--accent)}
+.gallery{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;max-height:285px;overflow:auto;padding-right:2px}.photo{aspect-ratio:1/1;border:1px solid var(--line);border-radius:13px;overflow:hidden;background:#111923;padding:0}.photo img{width:100%;height:100%;display:block;object-fit:cover}.photo:hover{border-color:var(--accent);box-shadow:0 0 0 1px #e8c99a44}
+.list{display:grid;gap:7px;max-height:260px;overflow:auto}.track{display:flex;align-items:center;gap:8px;padding:9px;border:1px solid var(--line);border-radius:11px;background:#0e151e}.track-name{flex:1;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;font-size:12px}.track button{padding:6px 9px;font-size:11px}
+.video-wrap{display:none}.video-wrap.show{display:block}.video-wrap video{width:100%;max-height:270px;border-radius:13px;background:#000;display:block}.video-buttons{display:flex;gap:7px;margin-top:8px;flex-wrap:wrap}.video-buttons button{font-size:11px}
+.empty{border:1px dashed #5b6875;border-radius:13px;padding:24px 12px;text-align:center;color:var(--muted);font-size:12px;grid-column:1/-1}
+.volume{display:flex;gap:10px;align-items:center;color:var(--muted);font-size:11px;margin-top:12px}.volume input{width:100%;accent-color:var(--accent)}
+footer{display:flex;justify-content:space-between;gap:15px;align-items:end;color:#ffffff9c;font-size:11px}.hint{text-align:right}
+@media(max-width:900px){main{grid-template-columns:1fr;align-items:stretch}.focus{min-height:0}}
+@media(max-width:600px){.wrap{padding:17px 0}.focus,.media{padding:17px}.settings{grid-template-columns:1fr}.gallery{grid-template-columns:repeat(3,1fr)}.timer{font-size:clamp(76px,23vw,130px)}footer{flex-direction:column;align-items:flex-start}.hint{text-align:left}}
+</style>
+</head>
+<body>
+<div class="backdrop" id="backdrop"></div><div class="grain"></div>
+<div class="wrap">
+<header>
+  <div class="brand">✦ STUDY<span>FLOW</span></div>
+  <div class="header-actions">
+    <select id="language" aria-label="Language"><option value="fr">Français</option><option value="en">English</option><option value="ar">العربية</option><option value="es">Español</option><option value="it">Italiano</option><option value="de">Deutsch</option><option value="pt">Português</option><option value="tr">Türkçe</option><option value="ja">日本語</option><option value="zh">中文</option></select>
+    <button id="fullscreen">⛶ <span id="fullText">Plein écran</span></button>
+  </div>
+</header>
+
+<main>
+<section class="card focus">
+  <div class="tag">FOCUS • FLOW • REPEAT</div>
+  <h1 id="headline">Chaque petit progrès compte.</h1>
+  <div class="timer" id="timer">25:00</div>
+  <div class="phase" id="phase">Temps de concentration</div>
+  <div class="controls">
+    <button class="primary" id="start">▶ Démarrer</button>
+    <button id="reset">↺ Réinitialiser</button>
+    <button id="skip">Passer →</button>
+  </div>
+  <div class="progress"><div id="bar"></div></div>
+  <div class="settings">
+    <select id="workDuration"><option value="25">Focus · 25 min</option><option value="30">Focus · 30 min</option><option value="50">Focus · 50 min</option><option value="60">Focus · 60 min</option></select>
+    <select id="breakDuration"><option value="5">Pause · 5 min</option><option value="10">Pause · 10 min</option><option value="15">Pause · 15 min</option></select>
+  </div>
+  <div class="stats">
+    <div><span id="completedLabel">Sessions terminées</span><strong id="sessions">0</strong></div>
+    <div><span id="cycleLabel">Cycles complets</span><strong id="cycles">0</strong></div>
+  </div>
+</section>
+
+<section class="card media">
+  <div class="media-head"><div><h2 id="mediaTitle">Ton ambiance</h2><p class="sub" id="mediaSub">Choisis une photo, une musique ou une cheminée.</p></div></div>
+  <div class="tabs">
+    <button class="active" data-tab="photos">Photos</button>
+    <button data-tab="music">Musique</button>
+    <button data-tab="video">Cheminée</button>
+  </div>
+
+  <div id="photosPanel">
+    <div class="gallery" id="gallery"></div>
+  </div>
+
+  <div id="musicPanel" class="hidden">
+    <div class="list" id="tracks"></div>
+    <div class="volume"><span>Volume</span><input id="volume" type="range" min="0" max="1" step=".01" value=".65"></div>
+    <audio id="player" controls style="width:100%;margin-top:10px"></audio>
+  </div>
+
+  <div id="videoPanel" class="hidden">
+    <div class="video-wrap show" id="videoWrap">
+      <video id="video" controls playsinline></video>
+      <div class="video-buttons"><button id="fire1">🔥 Fireplace 1</button><button id="fire2">🔥 Fireplace 2</button></div>
+    </div>
+  </div>
+</section>
+</main>
+
+<footer><div>StudyFlow · Made for calmer, more focused study sessions</div><div class="hint">Tes médias restent dans ton dossier <b>assets</b>.</div></footer>
+</div>
+
+<script>
+const $=id=>document.getElementById(id);
+const translations={
+fr:{full:"Plein écran",start:"▶ Démarrer",pause:"Ⅱ Pause",reset:"↺ Réinitialiser",skip:"Passer →",work:"Temps de concentration",rest:"Temps de pause",headlineW:"Chaque petit progrès compte.",headlineB:"Prends une pause. Tu l'as méritée.",completed:"Sessions terminées",cycles:"Cycles complets",media:"Ton ambiance",sub:"Choisis une photo, une musique ou une cheminée.",photos:"Photos",music:"Musique",video:"Cheminée"},
+en:{full:"Fullscreen",start:"▶ Start",pause:"Ⅱ Pause",reset:"↺ Reset",skip:"Skip →",work:"Focus time",rest:"Break time",headlineW:"Every small step counts.",headlineB:"Take a break. You've earned it.",completed:"Completed sessions",cycles:"Full cycles",media:"Your atmosphere",sub:"Choose a photo, music or fireplace.",photos:"Photos",music:"Music",video:"Fireplace"},
+ar:{full:"ملء الشاشة",start:"▶ ابدأ",pause:"Ⅱ إيقاف",reset:"↺ إعادة ضبط",skip:"تخطي →",work:"وقت التركيز",rest:"وقت الاستراحة",headlineW:"كل خطوة صغيرة مهمة.",headlineB:"خذ استراحة، لقد استحققتها.",completed:"الجلسات المكتملة",cycles:"الدورات الكاملة",media:"أجواؤك",sub:"اختر صورة أو موسيقى أو مدفأة.",photos:"الصور",music:"الموسيقى",video:"المدفأة"},
+es:{full:"Pantalla completa",start:"▶ Empezar",pause:"Ⅱ Pausa",reset:"↺ Reiniciar",skip:"Saltar →",work:"Tiempo de concentración",rest:"Tiempo de descanso",headlineW:"Cada pequeño paso cuenta.",headlineB:"Tómate un descanso. Te lo has ganado.",completed:"Sesiones completadas",cycles:"Ciclos completos",media:"Tu ambiente",sub:"Elige una foto, música o chimenea.",photos:"Fotos",music:"Música",video:"Chimenea"},
+it:{full:"Schermo intero",start:"▶ Avvia",pause:"Ⅱ Pausa",reset:"↺ Reimposta",skip:"Salta →",work:"Tempo di concentrazione",rest:"Pausa",headlineW:"Ogni piccolo passo conta.",headlineB:"Fai una pausa. Te la sei meritata.",completed:"Sessioni completate",cycles:"Cicli completi",media:"La tua atmosfera",sub:"Scegli una foto, musica o camino.",photos:"Foto",music:"Musica",video:"Camino"},
+de:{full:"Vollbild",start:"▶ Start",pause:"Ⅱ Pause",reset:"↺ Zurücksetzen",skip:"Überspringen →",work:"Fokuszeit",rest:"Pausenzeit",headlineW:"Jeder kleine Schritt zählt.",headlineB:"Mach eine Pause. Du hast sie verdient.",completed:"Abgeschlossene Sitzungen",cycles:"Volle Zyklen",media:"Deine Atmosphäre",sub:"Wähle ein Foto, Musik oder Kamin.",photos:"Fotos",music:"Musik",video:"Kamin"},
+pt:{full:"Tela cheia",start:"▶ Iniciar",pause:"Ⅱ Pausa",reset:"↺ Reiniciar",skip:"Pular →",work:"Tempo de foco",rest:"Tempo de pausa",headlineW:"Cada pequeno passo conta.",headlineB:"Faça uma pausa. Você merece.",completed:"Sessões concluídas",cycles:"Ciclos completos",media:"Seu ambiente",sub:"Escolha uma foto, música ou lareira.",photos:"Fotos",music:"Música",video:"Lareira"},
+tr:{full:"Tam ekran",start:"▶ Başlat",pause:"Ⅱ Duraklat",reset:"↺ Sıfırla",skip:"Atla →",work:"Odaklanma süresi",rest:"Mola süresi",headlineW:"Her küçük adım önemlidir.",headlineB:"Bir mola ver. Bunu hak ettin.",completed:"Tamamlanan oturumlar",cycles:"Tam döngüler",media:"Ortamın",sub:"Fotoğraf, müzik veya şömine seç.",photos:"Fotoğraflar",music:"Müzik",video:"Şömine"},
+ja:{full:"全画面",start:"▶ 開始",pause:"Ⅱ 一時停止",reset:"↺ リセット",skip:"スキップ →",work:"集中時間",rest:"休憩時間",headlineW:"小さな一歩も大切です。",headlineB:"休憩しましょう。",completed:"完了したセッション",cycles:"完全なサイクル",media:"あなたの空間",sub:"写真、音楽、暖炉を選択。",photos:"写真",music:"音楽",video:"暖炉"},
+zh:{full:"全屏",start:"▶ 开始",pause:"Ⅱ 暂停",reset:"↺ 重置",skip:"跳过 →",work:"专注时间",rest:"休息时间",headlineW:"每一个小进步都很重要。",headlineB:"休息一下吧。",completed:"完成的专注",cycles:"完整循环",media:"你的氛围",sub:"选择照片、音乐或壁炉。",photos:"照片",music:"音乐",video:"壁炉"}
+};
+let lang="fr",work=25,rest=5,remaining=1500,total=1500,running=false,isBreak=false,sessions=0,cycles=0,interval=null;
+
+function t(k){return (translations[lang]||translations.fr)[k]||translations.fr[k]}
+function format(s){return String(Math.floor(s/60)).padStart(2,"0")+":"+String(s%60).padStart(2,"0")}
+function render(){
+  $("timer").textContent=format(remaining);
+  $("phase").textContent=isBreak?t("rest"):t("work");
+  $("headline").textContent=isBreak?t("headlineB"):t("headlineW");
+  $("start").textContent=running?t("pause"):t("start");
+  $("reset").textContent=t("reset");$("skip").textContent=t("skip");
+  $("completedLabel").textContent=t("completed");$("cycleLabel").textContent=t("cycles");
+  $("mediaTitle").textContent=t("media");$("mediaSub").textContent=t("sub");
+  $("fullText").textContent=t("full");
+  document.querySelector('[data-tab="photos"]').textContent=t("photos");
+  document.querySelector('[data-tab="music"]').textContent=t("music");
+  document.querySelector('[data-tab="video"]').textContent=t("video");
+  $("bar").style.width=((total-remaining)/total*100)+"%";
+  document.title=format(remaining)+" — StudyFlow";
+}
+function stop(){running=false;clearInterval(interval);interval=null;render()}
+function setPhase(b){isBreak=b;total=(b?rest:work)*60;remaining=total;render()}
+function chime(){try{const c=new(window.AudioContext||window.webkitAudioContext)(),o=c.createOscillator(),g=c.createGain();o.connect(g);g.connect(c.destination);o.frequency.value=660;g.gain.value=.07;o.start();o.stop(c.currentTime+.35)}catch(e){}}
+function tick(){
+  if(remaining>0){remaining--;render();return}
+  stop();
+  if(!isBreak){sessions++;setPhase(true)}else{cycles++;setPhase(false)}
+  localStorage.setItem("studyflowStats",JSON.stringify({sessions,cycles}));chime();render();
+}
+$("start").onclick=()=>{if(running){stop();return}running=true;render();interval=setInterval(tick,1000)};
+$("reset").onclick=()=>{stop();setPhase(isBreak)};
+$("skip").onclick=()=>{stop();if(!isBreak){sessions++;setPhase(true)}else{cycles++;setPhase(false)};localStorage.setItem("studyflowStats",JSON.stringify({sessions,cycles}))};
+$("workDuration").onchange=e=>{work=+e.target.value;if(!isBreak){stop();setPhase(false)}};
+$("breakDuration").onchange=e=>{rest=+e.target.value;if(isBreak){stop();setPhase(true)}};
+$("language").onchange=e=>{lang=e.target.value;document.documentElement.lang=lang;document.documentElement.dir=lang==="ar"?"rtl":"ltr";render()};
+
+$("fullscreen").onclick=()=>{if(!document.fullscreenElement)document.documentElement.requestFullscreen?.();else document.exitFullscreen?.()};
+
+document.querySelectorAll(".tabs button").forEach(btn=>btn.onclick=()=>{
+  document.querySelectorAll(".tabs button").forEach(x=>x.classList.remove("active"));btn.classList.add("active");
+  ["photos","music","video"].forEach(x=>$(x+"Panel").classList.add("hidden"));
+  $(btn.dataset.tab+"Panel").classList.remove("hidden");
+});
+
+/* Photos: the app knows the common StudyFlow filenames and gracefully ignores
+   files that are not present. Add more filenames here later if desired. */
+const imageNames=[
+"Café chaleureux sous la pluie.png","cozy vibes.jpg","Étude cosy.png","sous la pluie.jpg",
+"Cozy Vibes.jpg","Cozy Vibes.png","Cozy Vibes.jpeg",
+...Array.from({length:20},(_,i)=>`Cozy Vibes (${i+1}).jpg`),
+...Array.from({length:20},(_,i)=>`Cozy Vibes (${i+1}).png`),
+...Array.from({length:20},(_,i)=>`Cozy Vibes (${i+1}).jpeg`)
+];
+const gallery=$("gallery");
+function addPhoto(name){
+  const src="assets/images/"+encodeURIComponent(name).replace(/%2F/g,"/");
+  const box=document.createElement("button");box.className="photo";box.type="button";
+  const img=document.createElement("img");img.loading="lazy";img.alt="";img.src=src;
+  img.onerror=()=>box.remove();
+  box.appendChild(img);
+  box.onclick=()=>{ $("backdrop").style.backgroundImage=`url("${src}")` };
+  gallery.appendChild(box);
+}
+imageNames.forEach(addPhoto);
+if(!gallery.children.length)gallery.innerHTML='<div class="empty">Aucune photo trouvée dans assets/images.</div>';
+
+/* Music */
+const tracks=[
+"chill music.mp3","coffee music.mp3","fireplace.mp3","forest ambience.mp3",
+"homework focus.mp3","jazz focus study music.mp3","lofi study session.mp3","ocean.mp3","rain.mp3"
+];
+const list=$("tracks"),player=$("player");
+tracks.forEach(name=>{
+  const row=document.createElement("div");row.className="track";
+  const span=document.createElement("span");span.className="track-name";span.textContent=name.replace(/\.mp3$/i,"");
+  const b=document.createElement("button");b.textContent="▶";
+  b.onclick=()=>{player.src="assets/audio/"+encodeURIComponent(name);player.play()};
+  row.append(span,b);list.appendChild(row);
+});
+$("volume").oninput=e=>player.volume=+e.target.value;
+player.volume=.65;
+
+/* Fireplace videos. */
+function setVideo(name){$("video").src="assets/videos/"+encodeURIComponent(name);$("video").load();$("video").play().catch(()=>{});}
+$("fire1").onclick=()=>setVideo("fireplace-1.mp4");
+$("fire2").onclick=()=>setVideo("fireplace-2.mp4");
+
+/* Keep the user's statistics after refresh. */
+try{const s=JSON.parse(localStorage.getItem("studyflowStats")||"{}");sessions=+s.sessions||0;cycles=+s.cycles||0}catch(e){}
+render();
+</script>
+</body>
+</html>

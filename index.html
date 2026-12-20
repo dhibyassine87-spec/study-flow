@@ -1,0 +1,118 @@
+<!doctype html>
+<html lang="fr">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="theme-color" content="#10151d">
+  <meta name="description" content="StudyFlow — ton espace de concentration.">
+  <link rel="manifest" href="manifest.webmanifest">
+  <link rel="icon" href="icons/icon.svg" type="image/svg+xml">
+  <title>StudyFlow — Focus beautifully</title>
+  <style>
+    :root{--accent:#e8c99a;--glass:rgba(15,20,29,.55);--line:rgba(255,255,255,.17)}
+    *{box-sizing:border-box}html,body{margin:0;min-height:100%;font-family:Inter,ui-sans-serif,system-ui,-apple-system,"Segoe UI",sans-serif;color:#fff}
+    body{min-height:100vh;background:#10151d;overflow-x:hidden}
+    .backdrop{position:fixed;inset:0;z-index:-3;background:linear-gradient(135deg,#1b2c3d,#695348 60%,#111923);transition:background 1s}
+    .backdrop.cafe{background:radial-gradient(ellipse at 75% 24%,#c99a69 0,transparent 35%),linear-gradient(130deg,#132334,#594638 58%,#151c27)}
+    .backdrop.fireplace{background:radial-gradient(ellipse at 50% 85%,#f5a044 0, #8e3e24 16%,transparent 48%),linear-gradient(130deg,#151923,#3b2726)}
+    .backdrop.library{background:linear-gradient(110deg,#1c140f,#694a2e 45%,#211912)}
+    .backdrop.night{background:radial-gradient(ellipse at 70% 15%,#344c75,transparent 42%),linear-gradient(140deg,#0b1425,#18263f)}
+    .backdrop.forest{background:radial-gradient(ellipse at 55% 35%,#819477,transparent 35%),linear-gradient(140deg,#10241f,#385443)}
+    .backdrop.sunrise{background:linear-gradient(150deg,#536f8c,#d49b83 52%,#57465a)}
+    .backdrop:after{content:"";position:absolute;inset:0;background:linear-gradient(90deg,rgba(5,9,15,.65),rgba(5,9,15,.13),rgba(5,9,15,.55));}
+    .grain{position:fixed;inset:0;z-index:-1;pointer-events:none;opacity:.13;background-image:url("data:image/svg+xml,%3Csvg viewBox='0 0 180 180' xmlns='http://www.w3.org/2000/svg'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.8' numOctaves='3' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)' opacity='.22'/%3E%3C/svg%3E")}
+    .rain{position:fixed;inset:-30px;z-index:-1;pointer-events:none;opacity:0;background:repeating-linear-gradient(105deg,transparent 0 17px,#dce9f488 18px,transparent 19px 39px);background-size:90px 130px;animation:rain .5s linear infinite}
+    .backdrop.cafe~.rain,.backdrop.night~.rain{opacity:.2}@keyframes rain{to{background-position:0 130px}}
+    .wrap{width:min(1240px,94vw);min-height:100vh;margin:auto;padding:26px 0 20px;display:flex;flex-direction:column}
+    header{display:flex;justify-content:space-between;align-items:center;gap:16px}
+    .brand{font-size:15px;letter-spacing:.19em;font-weight:800}.brand span{color:var(--accent)}
+    .header-actions{display:flex;gap:9px;align-items:center;flex-wrap:wrap}
+    button,select{font:inherit;color:#fff;background:var(--glass);border:1px solid var(--line);border-radius:12px;padding:10px 13px;backdrop-filter:blur(14px)}
+    button{cursor:pointer;transition:.2s}button:hover{background:#ffffff28;transform:translateY(-1px)}
+    select{cursor:pointer}select option{color:#111}
+    main{flex:1;display:flex;flex-direction:column;align-items:center;justify-content:center;text-align:center;padding:45px 0 35px}
+    .tag{font-size:11px;text-transform:uppercase;letter-spacing:.32em;color:#ffffffb8;margin-bottom:15px}
+    h1{font-weight:500;font-size:clamp(24px,3vw,38px);margin:0 0 20px}
+    .timer{font-size:clamp(100px,18vw,220px);font-weight:650;letter-spacing:-.075em;line-height:1;font-variant-numeric:tabular-nums;text-shadow:0 8px 40px #0008}
+    .phase{margin-top:18px;font-size:12px;letter-spacing:.2em;text-transform:uppercase;color:#ffffffc9}
+    .progress{height:3px;width:min(390px,75vw);background:#ffffff38;border-radius:9px;margin-top:26px;overflow:hidden}.progress div{height:100%;width:0;background:var(--accent);transition:width .25s}
+    .controls{display:flex;gap:10px;margin-top:27px;flex-wrap:wrap;justify-content:center}
+    .controls button{min-width:112px;padding:13px 18px}.primary{background:var(--accent);color:#211b15;border-color:transparent;font-weight:750}.primary:hover{background:#f5ddb6}
+    .themes{display:flex;gap:8px;flex-wrap:wrap;justify-content:center;margin-top:30px;max-width:760px}.themes button{font-size:12px;padding:9px 12px}.themes button.active{border-color:var(--accent);background:#ffffff2b}
+    .settings{display:flex;gap:9px;flex-wrap:wrap;justify-content:center;margin-top:18px}
+    footer{display:flex;justify-content:space-between;gap:16px;align-items:end;color:#ffffffa9;font-size:12px}.stats{display:flex;gap:24px}.stats strong{display:block;color:white;font-size:15px;margin-top:4px}
+    .hint{font-size:11px;text-align:right}
+    @media(max-width:650px){.wrap{padding:18px 0}.timer{font-size:clamp(78px,21vw,140px)}header{align-items:flex-start}.header-actions{justify-content:flex-end}.hint{text-align:left}footer{align-items:flex-start;flex-direction:column}}
+  </style>
+</head>
+<body>
+  <div class="backdrop cafe" id="backdrop"></div><div class="rain"></div><div class="grain"></div>
+  <div class="wrap">
+    <header>
+      <div class="brand">✦ STUDY<span>FLOW</span></div>
+      <div class="header-actions">
+        <select id="language" aria-label="Language"><option value="fr">Français</option><option value="en">English</option></select>
+        <button id="fullscreen">⛶ <span data-i18n="fullscreen">Plein écran</span></button>
+      </div>
+    </header>
+    <main>
+      <div class="tag">FOCUS • FLOW • REPEAT</div>
+      <h1 id="headline">Chaque petit progrès compte.</h1>
+      <div class="timer" id="timer">25:00</div>
+      <div class="phase" id="phase">Temps de concentration</div>
+      <div class="controls">
+        <button class="primary" id="start">▶ Démarrer</button>
+        <button id="reset">↺ Réinitialiser</button>
+        <button id="skip">Passer →</button>
+      </div>
+      <div class="progress"><div id="bar"></div></div>
+      <div class="themes">
+        <button class="active" data-theme="cafe">☕ Café pluvieux</button>
+        <button data-theme="fireplace">🔥 Cheminée</button>
+        <button data-theme="library">📚 Bibliothèque</button>
+        <button data-theme="night">🌙 Nuit étoilée</button>
+        <button data-theme="forest">🌿 Forêt</button>
+        <button data-theme="sunrise">🌅 Lever du soleil</button>
+      </div>
+      <div class="settings">
+        <select id="workDuration" aria-label="Work duration"><option value="25">Focus · 25 min</option><option value="30">Focus · 30 min</option><option value="50">Focus · 50 min</option><option value="60">Focus · 60 min</option></select>
+        <select id="breakDuration" aria-label="Break duration"><option value="5">Pause · 5 min</option><option value="10">Pause · 10 min</option><option value="15">Pause · 15 min</option></select>
+      </div>
+    </main>
+    <footer>
+      <div class="stats"><div><span data-i18n="completed">Sessions terminées</span><strong id="sessions">0</strong></div><div><span data-i18n="cycle">Cycle</span><strong id="cycles">1</strong></div></div>
+      <div class="hint">StudyFlow · <span data-i18n="offline">Prêt pour le mode hors ligne</span></div>
+    </footer>
+  </div>
+<script>
+const $=id=>document.getElementById(id);
+const translations={
+ fr:{fullscreen:"Plein écran",start:"▶ Démarrer",pause:"Ⅱ Pause",reset:"↺ Réinitialiser",skip:"Passer →",work:"Temps de concentration",rest:"Temps de pause",headlineWork:"Chaque petit progrès compte.",headlineRest:"Prends une pause. Tu l'as méritée.",completed:"Sessions terminées",cycle:"Cycle",offline:"Prêt pour le mode hors ligne"},
+ en:{fullscreen:"Fullscreen",start:"▶ Start",pause:"Ⅱ Pause",reset:"↺ Reset",skip:"Skip →",work:"Focus time",rest:"Break time",headlineWork:"Every small step counts.",headlineRest:"Take a break. You've earned it.",completed:"Completed sessions",cycle:"Cycle",offline:"Ready for offline use"}
+};
+let lang="fr",work=25,rest=5,remaining=1500,total=1500,running=false,isBreak=false,sessions=0,cycles=1,interval=null;
+function t(k){return translations[lang][k]}
+function format(s){return String(Math.floor(s/60)).padStart(2,"0")+":"+String(s%60).padStart(2,"0")}
+function render(){
+ $("timer").textContent=format(remaining);$("phase").textContent=isBreak?t("rest"):t("work");
+ $("headline").textContent=isBreak?t("headlineRest"):t("headlineWork");$("start").textContent=running?t("pause"):t("start");
+ $("reset").textContent=t("reset");$("skip").textContent=t("skip");$("sessions").textContent=sessions;$("cycles").textContent=cycles;
+ $("bar").style.width=((total-remaining)/total*100)+"%";document.title=format(remaining)+" — StudyFlow";
+}
+function stop(){running=false;clearInterval(interval);interval=null;render()}
+function setPhase(b){isBreak=b;total=(b?rest:work)*60;remaining=total;render()}
+function chime(){try{const c=new(window.AudioContext||window.webkitAudioContext)(),o=c.createOscillator(),g=c.createGain();o.connect(g);g.connect(c.destination);o.frequency.value=660;g.gain.value=.07;o.start();o.stop(c.currentTime+.35)}catch(e){}}
+function tick(){if(remaining>0){remaining--;render();return}stop();if(!isBreak){sessions++;cycles++;setPhase(true)}else setPhase(false);chime();render()}
+$("start").onclick=()=>{if(running){stop();return}running=true;render();interval=setInterval(tick,1000)};
+$("reset").onclick=()=>{stop();setPhase(isBreak)};
+$("skip").onclick=()=>{stop();if(!isBreak){sessions++;cycles++;setPhase(true)}else setPhase(false)};
+$("workDuration").onchange=e=>{work=+e.target.value;if(!isBreak){stop();setPhase(false)}};
+$("breakDuration").onchange=e=>{rest=+e.target.value;if(isBreak){stop();setPhase(true)}};
+$("language").onchange=e=>{lang=e.target.value;document.documentElement.lang=lang;document.querySelectorAll("[data-i18n]").forEach(el=>el.textContent=t(el.dataset.i18n));render()};
+$("fullscreen").onclick=()=>{if(!document.fullscreenElement)document.documentElement.requestFullscreen?.();else document.exitFullscreen?.()};
+document.querySelectorAll("[data-theme]").forEach(b=>b.onclick=()=>{document.querySelectorAll("[data-theme]").forEach(x=>x.classList.remove("active"));b.classList.add("active");$("backdrop").className="backdrop "+b.dataset.theme});
+if("serviceWorker" in navigator && location.protocol!=="file:"){window.addEventListener("load",()=>navigator.serviceWorker.register("./sw.js").catch(()=>{}))}
+render();
+</script>
+</body>
+</html>
